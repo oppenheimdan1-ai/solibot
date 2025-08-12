@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solitaire Quest - Professional Gaming Experience</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gold: #FFD700;
+            --primary-blue: #0A1A2A;
+            --secondary-blue: #1E3A5F;
+            --accent-purple: #8B5CF6;
+            --accent-pink: #EC4899;
+            --success-green: #10B981;
+            --warning-orange: #F59E0B;
+            --error-red: #EF4444;
+            --text-light: #F8FAFC;
+            --text-dark: #1E293B;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 50%, #0F172A 0%, #1E293B 25%, #334155 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: auto;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Gaming HUD */
+        .game-hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 20px;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .hud-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .player-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .player-name {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary-gold);
+        }
+
+        .level-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .level-badge {
+            background: linear-gradient(45deg, var(--primary-gold), #FFA500);
+            color: var(--text-dark);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .xp-bar {
+            width: 120px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-green), var(--primary-gold));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 65%;
+        }
+
+        .resources {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--glass-bg);
+            padding: 8px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .resource-icon {
+            font-size: 18px;
+        }
+
+        .resource-value {
+            font-weight: 600;
+            color: var(--primary-gold);
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 100px auto 0;
+            padding: 20px;
+        }
+
+        .game-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary-gold), #FFA500, var(--primary-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #94A3B8;
+            font-size: 18px;
+            font-weight: 300;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-pink));
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.active {
+            background: linear-gradient(45deg, var(--primary-gold), #FFA500);
+            color: var(--text-dark);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn.success {
+            background: linear-gradient(45deg, var(--success-green), #059669);
+        }
+
+        .speed-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .speed-label {
+            font-size: 14px;
+            color: #94A3B8;
+        }
+
+        .game-board {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .difficulty-btn {
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .difficulty-btn.easy {
+            background: linear-gradient(45deg, var(--success-green), #059669);
+        }
+
+        .difficulty-btn.medium {
+            background: linear-gradient(45deg, var(--warning-orange), #D97706);
+        }
+
+        .difficulty-btn.hard {
+            background: linear-gradient(45deg, var(--error-red), #DC2626);
+        }
+
+        .tableau-area {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .foundation-area {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-left: auto;
+            width: 320px;
+            margin-bottom: 20px;
+        }
+
+        .stock-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-pile {
+            width: 85px;
+            height: 115px;
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 12px;
+            position: relative;
+            background: rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .card-pile:hover {
+            border-color: var(--primary-gold);
+            background: rgba(255,215,0,0.1);
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+        }
+
+        .tableau-pile {
+            min-height: 400px;
+        }
+
+        .card {
+            width: 85px;
+            height: 115px;
+            border-radius: 12px;
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .card.face-up {
+            background: linear-gradient(145deg, #FFFFFF, #F1F5F9);
+            color: #1E293B;
+        }
+
+        .card.face-down {
+            background: linear-gradient(145deg, var(--secondary-blue), var(--primary-blue));
+            color: white;
+        }
+
+        .card.red {
+            color: var(--error-red);
+        }
+
+        .card.black {
+            color: var(--text-dark);
+        }
+
+        .card:hover {
+            transform: scale(1.05) translateY(-5px);
+            z-index: 1000;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .card.moving {
+            z-index: 1001;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .card.gem-highlight {
+            box-shadow: 0 0 25px var(--primary-gold), 0 0 50px rgba(255,215,0,0.5);
+            animation: gemGlow 2s infinite;
+        }
+
+        @keyframes gemGlow {
+            0%, 100% { box-shadow: 0 0 25px var(--primary-gold); }
+            50% { box-shadow: 0 0 35px var(--primary-gold), 0 0 70px rgba(255,215,0,0.7); }
+        }
+
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .card-top {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .card-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            transform: rotate(180deg);
+        }
+
+        .card-back {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            font-size: 28px;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pile-label {
+            position: absolute;
+            top: -30px;
+            left: 0;
+            font-size: 14px;
+            color: var(--primary-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* Achievements System */
+        .achievements-panel {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            width: 300px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            z-index: 999;
+            transform: translateX(320px);
+            transition: transform 0.5s ease;
+        }
+
+        .achievements-panel.show {
+            transform: translateX(0);
+        }
+
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary-gold);
+        }
+
+        .achievement-icon {
+            font-size: 24px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .achievement-info h4 {
+            color: var(--primary-gold);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .achievement-info p {
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+        /* Notification System */
+        .notification {
+            position: fixed;
+            top: 120px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--success-green), #059669);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: all 0.5s ease;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.xp {
+            background: linear-gradient(45deg, var(--primary-gold), #FFA500);
+            color: var(--text-dark);
+        }
+
+        .notification.achievement {
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-pink));
+        }
+
+        /* Particle Effects */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1002;
+        }
+
+        .firework {
+            width: 4px;
+            height: 4px;
+            background: var(--primary-gold);
+            border-radius: 50%;
+            animation: fireworkAnimation 1s ease-out forwards;
+        }
+
+        @keyframes fireworkAnimation {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Level Progress */
+        .level-progress {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 999;
+        }
+
+        .level-progress-bar {
+            width: 200px;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .level-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--primary-gold));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        /* Win Effects */
+        .win-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .win-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .win-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            padding: 40px;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.5s ease;
+        }
+
+        .win-overlay.show .win-content {
+            transform: scale(1);
+        }
+
+        .win-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary-gold), #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .win-rewards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .reward-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .reward-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .reward-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-gold);
+        }
+
+        @media (max-width: 768px) {
+            .hud-content {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .tableau-area {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+            }
+            
+            .card, .card-pile {
+                width: 65px;
+                height: 90px;
+            }
+            
+            .foundation-area {
+                width: 260px;
+            }
+            
+            .achievements-panel {
+                width: 250px;
+                right: 10px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background-animation" id="backgroundAnimation"></div>
+
+    <!-- Gaming HUD -->
+    <div class="game-hud">
+        <div class="hud-content">
+            <div class="player-info">
+                <div class="avatar">🎮</div>
+                <div class="player-stats">
+                    <div class="player-name">Card Master</div>
+                    <div class="level-info">
+                        <div class="level-badge" id="levelBadge">Level 1</div>
+                        <div class="xp-bar">
+                            <div class="xp-fill" id="xpFill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="resources">
+                <div class="resource-item">
+                    <span class="resource-icon">💎</span>
+                    <span class="resource-value" id="gems">0</span>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-icon">⭐</span>
+                    <span class="resource-value" id="xp">0</span>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-icon">🏆</span>
+                    <span class="resource-value" id="achievements">0</span>
+                </div>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn" id="newGame">New Quest</button>
+                <button class="btn success" id="autoplay">Auto Solve</button>
+                <button class="btn" id="stopAutoplay" disabled>Stop</button>
+                <div class="speed-controls">
+                    <span class="speed-label">Speed:</span>
+                    <button class="btn speed-btn active" data-speed="1000">1x</button>
+                    <button class="btn speed-btn" data-speed="500">2x</button>
+                    <button class="btn speed-btn" data-speed="250">4x</button>
+                    <button class="btn speed-btn" data-speed="125">8x</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="game-title">
+            <h1 class="title">SOLITAIRE QUEST</h1>
+            <p class="subtitle">Master the Ancient Art of Card Solving</p>
+        </div>
+
+        <div class="difficulty-selector">
+            <button class="btn difficulty-btn easy active" data-difficulty="easy">Apprentice</button>
+            <button class="btn difficulty-btn medium" data-difficulty="medium">Scholar</button>
+            <button class="btn difficulty-btn hard" data-difficulty="hard">Grandmaster</button>
+        </div>
+
+        <div class="game-board">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div class="stock-area">
+                    <div class="card-pile" id="stock">
+                        <div class="pile-label">Deck</div>
+                    </div>
+                    <div class="card-pile" id="waste">
+                        <div class="pile-label">Draw</div>
+                    </div>
+                </div>
+                <div class="foundation-area">
+                    <div class="card-pile foundation" data-suit="hearts">
+                        <div class="pile-label">♥ Hearts</div>
+                    </div>
+                    <div class="card-pile foundation" data-suit="diamonds">
+                        <div class="pile-label">♦ Diamonds</div>
+                    </div>
+                    <div class="card-pile foundation" data-suit="clubs">
+                        <div class="pile-label">♣ Clubs</div>
+                    </div>
+                    <div class="card-pile foundation" data-suit="spades">
+                        <div class="pile-label">♠ Spades</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tableau-area">
+                <div class="card-pile tableau-pile" data-column="0"></div>
+                <div class="card-pile tableau-pile" data-column="1"></div>
+                <div class="card-pile tableau-pile" data-column="2"></div>
+                <div class="card-pile tableau-pile" data-column="3"></div>
+                <div class="card-pile tableau-pile" data-column="4"></div>
+                <div class="card-pile tableau-pile" data-column="5"></div>
+                <div class="card-pile tableau-pile" data-column="6"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Panel -->
+    <div class="achievements-panel" id="achievementsPanel">
+        <h3 style="color: var(--primary-gold); margin-bottom: 15px;">🏆 Recent Achievements</h3>
+        <div id="achievementsList"></div>
+    </div>
+
+    <!-- Level Progress -->
+    <div class="level-progress">
+        <span>Next Level:</span>
+        <div class="level-progress-bar">
+            <div class="level-progress-fill" id="levelProgressFill" style="width: 0%"></div>
+        </div>
+        <span id="levelProgressText">0/100 XP</span>
+    </div>
+
+    <!-- Win Overlay -->
+    <div class="win-overlay" id="winOverlay">
+        <div class="win-content">
+            <div class="win-title">🎉 QUEST COMPLETE! 🎉</div>
+            <p style="font-size: 1.2rem; margin-bottom: 20px; color: #94A3B8;">
+                You have mastered this challenge!
+            </p>
+            <div class="win-rewards" id="winRewards">
+                <div class="reward-item">
+                    <div class="reward-icon">⭐</div>
+                    <div class="reward-value" id="winXP">+150</div>
+                    <div>Experience</div>
+                </div>
+                <div class="reward-item">
+                    <div class="reward-icon">💎</div>
+                    <div class="reward-value" id="winGems">+25</div>
+                    <div>Gems</div>
+                </div>
+                <div class="reward-item">
+                    <div class="reward-icon">🏆</div>
+                    <div class="reward-value">+1</div>
+                    <div>Achievement</div>
+                </div>
+            </div>
+            <button class="btn" id="nextQuest" style="font-size: 1.1rem; padding: 15px 30px;">
+                Next Quest
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class SolitaireQuest {
+            constructor() {
+                this.gameState = {
+                    level: parseInt(localStorage.getItem('solitaire_level') || '1'),
+                    xp: parseInt(localStorage.getItem('solitaire_xp') || '0'),
+                    gems: parseInt(localStorage.getItem('solitaire_gems') || '0'),
+                    achievements: JSON.parse(localStorage.getItem('solitaire_achievements') || '[]'),
+                    gamesWon: parseInt(localStorage.getItem('solitaire_games_won') || '0'),
+                    totalMoves: parseInt(localStorage.getItem('solitaire_total_moves') || '0'),
+                    fastestWin: parseInt(localStorage.getItem('solitaire_fastest_win') || '999999'),
+                    currentStreak: parseInt(localStorage.getItem('solitaire_streak') || '0')
+                };
+
+                this.deck = this.createDeck();
+                this.stock = [];
+                this.waste = [];
+                this.foundations = { hearts: [], diamonds: [], clubs: [], spades: [] };
+                this.tableau = [[], [], [], [], [], [], []];
+                this.moves = 0;
+                this.score = 0;
+                this.startTime = null;
+                this.gameTimer = null;
+                this.autoplayTimer = null;
+                this.autoplaySpeed = 1000;
+                this.isAutoplay = false;
+                this.difficulty = 'easy';
+                this.moveHistory = [];
+                this.lastMoves = [];
+                this.pingPongPrevention = new Map();
+                
+                this.achievementDefinitions = [
+                    { id: 'first_win', name: 'First Victory', desc: 'Win your first game', icon: '🎯', xp: 50, gems: 10 },
+                    { id: 'speed_demon', name: 'Speed Demon', desc: 'Win in under 2 minutes', icon: '⚡', xp: 100, gems: 20 },
+                    { id: 'efficient', name: 'Efficiency Expert', desc: 'Win with under 100 moves', icon: '🎯', xp: 75, gems: 15 },
+                    { id: 'streak_5', name: 'Hot Streak', desc: 'Win 5 games in a row', icon: '🔥', xp: 150, gems: 30 },
+                    { id: 'master', name: 'Card Master', desc: 'Reach level 10', icon: '👑', xp: 200, gems: 50 },
+                    { id: 'gem_collector', name: 'Gem Collector', desc: 'Collect 100 gems', icon: '💎', xp: 100, gems: 25 },
+                    { id: 'perfectionist', name: 'Perfectionist', desc: 'Win without using hints', icon: '✨', xp: 125, gems: 25 }
+                ];
+                
+                this.initializeGame();
+                this.bindEvents();
+                this.updateDisplay();
+                this.updateGameState();
+                this.createBackgroundAnimation();
+            }
+
+            createBackgroundAnimation() {
+                const bg = document.getElementById('backgroundAnimation');
+                for (let i = 0; i < 50; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 3 + 's';
+                    bg.appendChild(star);
+                }
+            }
+
+            saveGameState() {
+                localStorage.setItem('solitaire_level', this.gameState.level.toString());
+                localStorage.setItem('solitaire_xp', this.gameState.xp.toString());
+                localStorage.setItem('solitaire_gems', this.gameState.gems.toString());
+                localStorage.setItem('solitaire_achievements', JSON.stringify(this.gameState.achievements));
+                localStorage.setItem('solitaire_games_won', this.gameState.gamesWon.toString());
+                localStorage.setItem('solitaire_total_moves', this.gameState.totalMoves.toString());
+                localStorage.setItem('solitaire_fastest_win', this.gameState.fastestWin.toString());
+                localStorage.setItem('solitaire_streak', this.gameState.currentStreak.toString());
+            }
+
+            updateGameState() {
+                document.getElementById('levelBadge').textContent = `Level ${this.gameState.level}`;
+                document.getElementById('xp').textContent = this.gameState.xp;
+                document.getElementById('gems').textContent = this.gameState.gems;
+                document.getElementById('achievements').textContent = this.gameState.achievements.length;
+                
+                const xpForCurrentLevel = this.getXPForLevel(this.gameState.level);
+                const xpForNextLevel = this.getXPForLevel(this.gameState.level + 1);
+                const currentLevelXP = this.gameState.xp - xpForCurrentLevel;
+                const neededXP = xpForNextLevel - xpForCurrentLevel;
+                const progressPercent = (currentLevelXP / neededXP) * 100;
+                
+                document.getElementById('xpFill').style.width = progressPercent + '%';
+                document.getElementById('levelProgressFill').style.width = progressPercent + '%';
+                document.getElementById('levelProgressText').textContent = `${currentLevelXP}/${neededXP} XP`;
+            }
+
+            getXPForLevel(level) {
+                return Math.floor(100 * Math.pow(1.5, level - 1));
+            }
+
+            checkLevelUp() {
+                const requiredXP = this.getXPForLevel(this.gameState.level + 1);
+                if (this.gameState.xp >= requiredXP) {
+                    this.gameState.level++;
+                    this.showNotification(`🎉 LEVEL UP! Welcome to Level ${this.gameState.level}!`, 'achievement');
+                    this.createFireworks();
+                    this.checkAchievement('master');
+                    return true;
+                }
+                return false;
+            }
+
+            addXP(amount) {
+                this.gameState.xp += amount;
+                this.showNotification(`+${amount} XP`, 'xp');
+                this.checkLevelUp();
+                this.updateGameState();
+                this.saveGameState();
+            }
+
+            addGems(amount) {
+                this.gameState.gems += amount;
+                this.showNotification(`+${amount} 💎`, 'xp');
+                this.checkAchievement('gem_collector');
+                this.updateGameState();
+                this.saveGameState();
+            }
+
+            checkAchievement(achievementId) {
+                if (this.gameState.achievements.includes(achievementId)) return;
+
+                const achievement = this.achievementDefinitions.find(a => a.id === achievementId);
+                if (!achievement) return;
+
+                let earned = false;
+                switch (achievementId) {
+                    case 'first_win':
+                        earned = this.gameState.gamesWon >= 1;
+                        break;
+                    case 'speed_demon':
+                        earned = this.gameState.fastestWin < 120;
+                        break;
+                    case 'efficient':
+                        earned = this.moves < 100 && this.checkWin();
+                        break;
+                    case 'streak_5':
+                        earned = this.gameState.currentStreak >= 5;
+                        break;
+                    case 'master':
+                        earned = this.gameState.level >= 10;
+                        break;
+                    case 'gem_collector':
+                        earned = this.gameState.gems >= 100;
+                        break;
+                }
+
+                if (earned) {
+                    this.gameState.achievements.push(achievementId);
+                    this.addXP(achievement.xp);
+                    this.addGems(achievement.gems);
+                    this.showAchievement(achievement);
+                    this.createFireworks();
+                }
+            }
+
+            showAchievement(achievement) {
+                const panel = document.getElementById('achievementsPanel');
+                const list = document.getElementById('achievementsList');
+                
+                const item = document.createElement('div');
+                item.className = 'achievement-item';
+                item.innerHTML = `
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <div class="achievement-info">
+                        <h4>${achievement.name}</h4>
+                        <p>${achievement.desc}</p>
+                    </div>
+                `;
+                
+                list.insertBefore(item, list.firstChild);
+                
+                // Keep only last 3 achievements
+                while (list.children.length > 3) {
+                    list.removeChild(list.lastChild);
+                }
+                
+                panel.classList.add('show');
+                setTimeout(() => panel.classList.remove('show'), 5000);
+                
+                this.showNotification(`🏆 Achievement: ${achievement.name}!`, 'achievement');
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type} show`;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    setTimeout(() => document.body.removeChild(notification), 500);
+                }, 3000);
+            }
+
+            createFireworks() {
+                for (let i = 0; i < 20; i++) {
+                    setTimeout(() => {
+                        const firework = document.createElement('div');
+                        firework.className = 'particle firework';
+                        firework.style.left = Math.random() * window.innerWidth + 'px';
+                        firework.style.top = Math.random() * window.innerHeight + 'px';
+                        firework.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                        document.body.appendChild(firework);
+                        
+                        setTimeout(() => document.body.removeChild(firework), 1000);
+                    }, i * 100);
+                }
+            }
+
+            createDeck() {
+                const suits = ['hearts', 'diamonds', 'clubs', 'spades'];
+                const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+                const deck = [];
+                
+                for (let suit of suits) {
+                    for (let rank of ranks) {
+                        deck.push({
+                            suit,
+                            rank,
+                            value: rank === 'A' ? 1 : (rank === 'J' ? 11 : rank === 'Q' ? 12 : rank === 'K' ? 13 : parseInt(rank)),
+                            color: suit === 'hearts' || suit === 'diamonds' ? 'red' : 'black',
+                            faceUp: false,
+                            id: `${suit}-${rank}`
+                        });
+                    }
+                }
+                
+                return this.shuffleArray(deck);
+            }
+
+            shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            initializeGame() {
+                this.deck = this.createDeck();
+                this.stock = [...this.deck];
+                this.waste = [];
+                this.foundations = { hearts: [], diamonds: [], clubs: [], spades: [] };
+                this.tableau = [[], [], [], [], [], [], []];
+                this.moveHistory = [];
+                this.lastMoves = [];
+                this.pingPongPrevention.clear();
+                
+                // Deal cards to tableau based on difficulty
+                const dealPattern = this.difficulty === 'easy' ? [1,2,3,4,5,6,7] : 
+                                   this.difficulty === 'medium' ? [1,2,3,4,5,6,7] : [1,2,3,4,5,6,7];
+                
+                for (let col = 0; col < 7; col++) {
+                    for (let row = 0; row < dealPattern[col]; row++) {
+                        const card = this.stock.pop();
+                        if (row === dealPattern[col] - 1) {
+                            card.faceUp = true;
+                        }
+                        this.tableau[col].push(card);
+                    }
+                }
+                
+                this.moves = 0;
+                this.score = 0;
+                this.startTime = Date.now();
+                this.startTimer();
+                this.updateDisplay();
+            }
+
+            startTimer() {
+                if (this.gameTimer) clearInterval(this.gameTimer);
+                this.gameTimer = setInterval(() => {
+                    this.updateTimeDisplay();
+                }, 1000);
+            }
+
+            updateTimeDisplay() {
+                const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            updateDisplay() {
+                this.renderStock();
+                this.renderWaste();
+                this.renderFoundations();
+                this.renderTableau();
+                this.updateStats();
+            }
+
+            renderStock() {
+                const stockElement = document.getElementById('stock');
+                stockElement.innerHTML = '<div class="pile-label">Deck</div>';
+                
+                if (this.stock.length > 0) {
+                    const cardElement = this.createCardElement(this.stock[this.stock.length - 1], false);
+                    cardElement.onclick = () => this.drawFromStock();
+                    stockElement.appendChild(cardElement);
+                }
+            }
+
+            renderWaste() {
+                const wasteElement = document.getElementById('waste');
+                wasteElement.innerHTML = '<div class="pile-label">Draw</div>';
+                
+                if (this.waste.length > 0) {
+                    const card = this.waste[this.waste.length - 1];
+                    const cardElement = this.createCardElement(card, true);
+                    wasteElement.appendChild(cardElement);
+                }
+            }
+
+            renderFoundations() {
+                const suits = ['hearts', 'diamonds', 'clubs', 'spades'];
+                suits.forEach(suit => {
+                    const foundationElement = document.querySelector(`.foundation[data-suit="${suit}"]`);
+                    foundationElement.innerHTML = `<div class="pile-label">${this.getSuitSymbol(suit)} ${suit.charAt(0).toUpperCase() + suit.slice(1)}</div>`;
+                    
+                    if (this.foundations[suit].length > 0) {
+                        const card = this.foundations[suit][this.foundations[suit].length - 1];
+                        const cardElement = this.createCardElement(card, true);
+                        if (this.foundations[suit].length === 13) {
+                            cardElement.classList.add('gem-highlight');
+                        }
+                        foundationElement.appendChild(cardElement);
+                    }
+                });
+            }
+
+            renderTableau() {
+                for (let col = 0; col < 7; col++) {
+                    const pileElement = document.querySelector(`.tableau-pile[data-column="${col}"]`);
+                    pileElement.innerHTML = '';
+                    
+                    this.tableau[col].forEach((card, index) => {
+                        const cardElement = this.createCardElement(card, card.faceUp);
+                        cardElement.style.top = `${index * 25}px`;
+                        cardElement.style.zIndex = index;
+                        pileElement.appendChild(cardElement);
+                    });
+                }
+            }
+
+            createCardElement(card, faceUp) {
+                const cardElement = document.createElement('div');
+                cardElement.className = `card ${faceUp ? 'face-up' : 'face-down'} ${card.color}`;
+                
+                if (faceUp) {
+                    cardElement.innerHTML = `
+                        <div class="card-content">
+                            <div class="card-top">
+                                <div>${card.rank}</div>
+                                <div>${this.getSuitSymbol(card.suit)}</div>
+                            </div>
+                            <div class="card-bottom">
+                                <div>${card.rank}</div>
+                                <div>${this.getSuitSymbol(card.suit)}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    cardElement.innerHTML = '<div class="card-back">⚡</div>';
+                }
+                
+                return cardElement;
+            }
+
+            getSuitSymbol(suit) {
+                const symbols = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' };
+                return symbols[suit];
+            }
+
+            drawFromStock() {
+                if (this.stock.length === 0) {
+                    if (this.waste.length === 0) return;
+                    // Reset stock from waste
+                    this.stock = this.waste.reverse();
+                    this.waste = [];
+                    this.stock.forEach(card => card.faceUp = false);
+                } else {
+                    const card = this.stock.pop();
+                    card.faceUp = true;
+                    this.waste.push(card);
+                }
+                this.moves++;
+                this.recordMove('draw', null, null);
+                this.updateDisplay();
+            }
+
+            canMoveToFoundation(card, foundation) {
+                if (foundation.length === 0) {
+                    return card.value === 1; // Ace
+                }
+                const topCard = foundation[foundation.length - 1];
+                return card.suit === topCard.suit && card.value === topCard.value + 1;
+            }
+
+            canMoveToTableau(card, column) {
+                if (this.tableau[column].length === 0) {
+                    return card.value === 13; // King
+                }
+                const topCard = this.tableau[column][this.tableau[column].length - 1];
+                return topCard.faceUp && card.color !== topCard.color && card.value === topCard.value - 1;
+            }
+
+            recordMove(action, from, to) {
+                const move = {
+                    action,
+                    from,
+                    to,
+                    timestamp: Date.now()
+                };
+                this.moveHistory.push(move);
+                
+                // Keep only last 10 moves for ping-pong detection
+                if (this.moveHistory.length > 10) {
+                    this.moveHistory.shift();
+                }
+            }
+
+            isPingPongMove(move) {
+                if (this.moveHistory.length < 4) return false;
+                
+                const recentMoves = this.moveHistory.slice(-4);
+                
+                // Check if we're alternating between the same two positions
+                if (recentMoves.length === 4) {
+                    const [m1, m2, m3, m4] = recentMoves;
+                    
+                    // Pattern: A->B, B->A, A->B, B->A
+                    if (m1.from === m3.from && m1.to === m3.to &&
+                        m2.from === m4.from && m2.to === m4.to &&
+                        m1.from === m2.to && m1.to === m2.from) {
+                        return true;
+                    }
+                }
+                
+                // Check if we've made the same move recently
+                const moveKey = `${move.from?.type}-${move.from?.index}-${move.to?.type}-${move.to?.index}`;
+                const lastSeen = this.pingPongPrevention.get(moveKey);
+                
+                if (lastSeen && Date.now() - lastSeen < 5000) { // 5 seconds cooldown
+                    return true;
+                }
+                
+                this.pingPongPrevention.set(moveKey, Date.now());
+                return false;
+            }
+
+            findAutoMove() {
+                // Priority 1: Move Aces and 2s to foundation immediately
+                for (let col = 0; col < 7; col++) {
+                    if (this.tableau[col].length > 0) {
+                        const topCard = this.tableau[col][this.tableau[col].length - 1];
+                        if (topCard.faceUp && (topCard.value === 1 || topCard.value === 2)) {
+                            for (let suit of ['hearts', 'diamonds', 'clubs', 'spades']) {
+                                if (this.canMoveToFoundation(topCard, this.foundations[suit])) {
+                                    return { 
+                                        from: { type: 'tableau', index: col }, 
+                                        to: { type: 'foundation', suit },
+                                        priority: 1
+                                    };
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Check waste for immediate foundation moves
+                if (this.waste.length > 0) {
+                    const wasteCard = this.waste[this.waste.length - 1];
+                    if (wasteCard.value <= 2) {
+                        for (let suit of ['hearts', 'diamonds', 'clubs', 'spades']) {
+                            if (this.canMoveToFoundation(wasteCard, this.foundations[suit])) {
+                                return { 
+                                    from: { type: 'waste' }, 
+                                    to: { type: 'foundation', suit },
+                                    priority: 1
+                                };
+                            }
+                        }
+                    }
+                }
+
+                // Priority 2: Flip face-down cards
+                for (let col = 0; col < 7; col++) {
+                    if (this.tableau[col].length > 0) {
+                        const topCard = this.tableau[col][this.tableau[col].length - 1];
+                        if (!topCard.faceUp) {
+                            return { 
+                                action: 'flip', 
+                                col,
+                                priority: 2
+                            };
+                        }
+                    }
+                }
+
+                // Priority 3: Move cards to foundation (safe moves)
+                for (let col = 0; col < 7; col++) {
+                    if (this.tableau[col].length > 0) {
+                        const topCard = this.tableau[col][this.tableau[col].length - 1];
+                        if (topCard.faceUp) {
+                            for (let suit of ['hearts', 'diamonds', 'clubs', 'spades']) {
+                                if (this.canMoveToFoundation(topCard, this.foundations[suit])) {
+                                    // Check if this move is safe (won't block important cards)
+                                    if (this.isSafeFoundationMove(topCard)) {
+                                        const move = { 
+                                            from: { type: 'tableau', index: col }, 
+                                            to: { type: 'foundation', suit },
+                                            priority: 3
+                                        };
+                                        if (!this.isPingPongMove(move)) {
+                                            return move;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Priority 4: Strategic tableau moves (Kings to empty spaces)
+                for (let col = 0; col < 7; col++) {
+                    if (this.tableau[col].length > 0) {
+                        const topCard = this.tableau[col][this.tableau[col].length - 1];
+                        if (topCard.faceUp && topCard.value === 13) {
+                            for (let toCol = 0; toCol < 7; toCol++) {
+                                if (toCol !== col && this.tableau[toCol].length === 0) {
+                                    const move = { 
+                                        from: { type: 'tableau', index: col }, 
+                                        to: { type: 'tableau', index: toCol },
+                                        priority: 4
+                                    };
+                                    if (!this.isPingPongMove(move)) {
+                                        return move;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Priority 5: Move from waste to tableau
+                if (this.waste.length > 0) {
+                    const wasteCard = this.waste[this.waste.length - 1];
+                    for (let col = 0; col < 7; col++) {
+                        if (this.canMoveToTableau(wasteCard, col)) {
+                            const move = { 
+                                from: { type: 'waste' }, 
+                                to: { type: 'tableau', index: col },
+                                priority: 5
+                            };
+                            if (!this.isPingPongMove(move)) {
+                                return move;
+                            }
+                        }
+                    }
+                }
+
+                // Priority 6: Other tableau to tableau moves
+                for (let fromCol = 0; fromCol < 7; fromCol++) {
+                    if (this.tableau[fromCol].length > 0) {
+                        const topCard = this.tableau[fromCol][this.tableau[fromCol].length - 1];
+                        if (topCard.faceUp) {
+                            for (let toCol = 0; toCol < 7; toCol++) {
+                                if (fromCol !== toCol && this.canMoveToTableau(topCard, toCol)) {
+                                    const move = { 
+                                        from: { type: 'tableau', index: fromCol }, 
+                                        to: { type: 'tableau', index: toCol },
+                                        priority: 6
+                                    };
+                                    if (!this.isPingPongMove(move) && this.isProductiveTableauMove(fromCol, toCol)) {
+                                        return move;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Priority 7: Draw from stock
+                if (this.stock.length > 0 || (this.waste.length > 0 && this.stock.length === 0)) {
+                    return { 
+                        action: 'draw',
+                        priority: 7
+                    };
+                }
+
+                return null;
+            }
+
+            isSafeFoundationMove(card) {
+                // Always safe to move Aces
+                if (card.value === 1) return true;
+                
+                // Check if both cards of opposite color and one rank lower are already in foundations
+                const oppositeColor = card.color === 'red' ? 'black' : 'red';
+                const neededValue = card.value - 1;
+                
+                let foundCount = 0;
+                for (let suit of ['hearts', 'diamonds', 'clubs', 'spades']) {
+                    const foundation = this.foundations[suit];
+                    if (foundation.length >= neededValue) {
+                        const suitColor = (suit === 'hearts' || suit === 'diamonds') ? 'red' : 'black';
+                        if (suitColor === oppositeColor) {
+                            foundCount++;
+                        }
+                    }
+                }
+                
+                return foundCount >= 2;
+            }
+
+            isProductiveTableauMove(fromCol, toCol) {
+                // Don't move cards if it doesn't reveal a new card
+                if (this.tableau[fromCol].length <= 1) return false;
+                
+                const cardBelow = this.tableau[fromCol][this.tableau[fromCol].length - 2];
+                return !cardBelow.faceUp;
+            }
+
+            executeAutoMove(move) {
+                if (!move) return false;
+
+                if (move.action === 'draw') {
+                    this.drawFromStock();
+                    return true;
+                }
+
+                if (move.action === 'flip') {
+                    const card = this.tableau[move.col][this.tableau[move.col].length - 1];
+                    card.faceUp = true;
+                    this.moves++;
+                    this.score += 5;
+                    this.addXP(5);
+                    this.recordMove('flip', { type: 'tableau', index: move.col }, null);
+                    this.updateDisplay();
+                    return true;
+                }
+
+                // Record the move for ping-pong detection
+                this.recordMove('move', move.from, move.to);
+
+                if (move.from.type === 'waste' && move.to.type === 'foundation') {
+                    const card = this.waste.pop();
+                    this.foundations[move.to.suit].push(card);
+                    this.moves++;
+                    this.score += 10;
+                    this.addXP(10);
+                    
+                    if (this.foundations[move.to.suit].length === 13) {
+                        this.addGems(10);
+                        this.showNotification(`💎 Foundation Complete! +10 Gems`, 'achievement');
+                    }
+                } else if (move.from.type === 'tableau' && move.to.type === 'foundation') {
+                    const card = this.tableau[move.from.index].pop();
+                    this.foundations[move.to.suit].push(card);
+                    this.moves++;
+                    this.score += 10;
+                    this.addXP(10);
+                    
+                    if (this.foundations[move.to.suit].length === 13) {
+                        this.addGems(10);
+                        this.showNotification(`💎 Foundation Complete! +10 Gems`, 'achievement');
+                    }
+                    
+                    // Flip card below if needed
+                    const remainingCards = this.tableau[move.from.index];
+                    if (remainingCards.length > 0 && !remainingCards[remainingCards.length - 1].faceUp) {
+                        remainingCards[remainingCards.length - 1].faceUp = true;
+                        this.addXP(5);
+                    }
+                } else if (move.from.type === 'waste' && move.to.type === 'tableau') {
+                    const card = this.waste.pop();
+                    this.tableau[move.to.index].push(card);
+                    this.moves++;
+                    this.score += 5;
+                    this.addXP(5);
+                } else if (move.from.type === 'tableau' && move.to.type === 'tableau') {
+                    const card = this.tableau[move.from.index].pop();
+                    this.tableau[move.to.index].push(card);
+                    this.moves++;
+                    this.score += 5;
+                    this.addXP(5);
+                    
+                    // Flip card below if needed
+                    const remainingCards = this.tableau[move.from.index];
+                    if (remainingCards.length > 0 && !remainingCards[remainingCards.length - 1].faceUp) {
+                        remainingCards[remainingCards.length - 1].faceUp = true;
+                        this.addXP(5);
+                    }
+                }
+
+                this.updateDisplay();
+                
+                if (this.checkWin()) {
+                    this.handleWin();
+                    return false;
+                }
+
+                return true;
+            }
+
+            checkWin() {
+                return Object.values(this.foundations).every(foundation => foundation.length === 13);
+            }
+
+            handleWin() {
+                this.stopAutoplay();
+                const gameTime = Math.floor((Date.now() - this.startTime) / 1000);
+                
+                // Update game statistics
+                this.gameState.gamesWon++;
+                this.gameState.totalMoves += this.moves;
+                this.gameState.currentStreak++;
+                
+                if (gameTime < this.gameState.fastestWin) {
+                    this.gameState.fastestWin = gameTime;
+                }
+                
+                // Calculate rewards
+                const baseXP = 100;
+                const timeBonus = Math.max(0, 300 - gameTime); // Bonus for speed
+                const moveBonus = Math.max(0, 200 - this.moves); // Bonus for efficiency
+                const totalXP = baseXP + timeBonus + moveBonus;
+                
+                const baseGems = 15;
+                const difficultyMultiplier = this.difficulty === 'easy' ? 1 : this.difficulty === 'medium' ? 1.5 : 2;
+                const totalGems = Math.floor(baseGems * difficultyMultiplier);
+                
+                // Show win screen
+                document.getElementById('winXP').textContent = `+${totalXP}`;
+                document.getElementById('winGems').textContent = `+${totalGems}`;
+                document.getElementById('winOverlay').classList.add('show');
+                
+                // Add rewards
+                this.addXP(totalXP);
+                this.addGems(totalGems);
+                
+                // Check achievements
+                this.checkAchievement('first_win');
+                this.checkAchievement('speed_demon');
+                this.checkAchievement('efficient');
+                this.checkAchievement('streak_5');
+                
+                // Create celebration effects
+                this.createFireworks();
+                
+                this.saveGameState();
+            }
+
+            startAutoplay() {
+                if (this.isAutoplay) return;
+                
+                this.isAutoplay = true;
+                document.getElementById('autoplay').disabled = true;
+                document.getElementById('stopAutoplay').disabled = false;
+                
+                const autoplayStep = () => {
+                    if (!this.isAutoplay) return;
+                    
+                    const move = this.findAutoMove();
+                    if (move && this.executeAutoMove(move)) {
+                        this.autoplayTimer = setTimeout(autoplayStep, this.autoplaySpeed);
+                    } else {
+                        this.stopAutoplay();
+                        if (!this.checkWin()) {
+                            this.showNotification('🤔 No more moves available! Try a new quest.', 'error');
+                        }
+                    }
+                };
+                
+                autoplayStep();
+            }
+
+            stopAutoplay() {
+                this.isAutoplay = false;
+                if (this.autoplayTimer) {
+                    clearTimeout(this.autoplayTimer);
+                }
+                document.getElementById('autoplay').disabled = false;
+                document.getElementById('stopAutoplay').disabled = true;
+            }
+
+            setAutoplaySpeed(speed) {
+                this.autoplaySpeed = speed;
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (parseInt(btn.dataset.speed) === speed) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+
+            setDifficulty(difficulty) {
+                this.difficulty = difficulty;
+                document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.difficulty === difficulty) {
+                        btn.classList.add('active');
+                    }
+                });
+                this.initializeGame();
+            }
+
+            updateStats() {
+                // Stats are now handled in the HUD
+            }
+
+            bindEvents() {
+                document.getElementById('newGame').onclick = () => {
+                    this.stopAutoplay();
+                    this.initializeGame();
+                };
+                
+                document.getElementById('autoplay').onclick = () => this.startAutoplay();
+                document.getElementById('stopAutoplay').onclick = () => this.stopAutoplay();
+                
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.onclick = () => this.setAutoplaySpeed(parseInt(btn.dataset.speed));
+                });
+
+                document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                    btn.onclick = () => this.setDifficulty(btn.dataset.difficulty);
+                });
+
+                document.getElementById('nextQuest').onclick = () => {
+                    document.getElementById('winOverlay').classList.remove('show');
+                    this.initializeGame();
+                };
+
+                // Close achievements panel when clicking elsewhere
+                document.addEventListener('click', (e) => {
+                    const panel = document.getElementById('achievementsPanel');
+                    if (!panel.contains(e.target) && panel.classList.contains('show')) {
+                        panel.classList.remove('show');
+                    }
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        if (this.isAutoplay) {
+                            this.stopAutoplay();
+                        } else {
+                            this.startAutoplay();
+                        }
+                    }
+                    if (e.code === 'KeyN') {
+                        e.preventDefault();
+                        this.stopAutoplay();
+                        this.initializeGame();
+                    }
+                    if (e.code === 'Digit1') {
+                        e.preventDefault();
+                        this.setAutoplaySpeed(1000);
+                    }
+                    if (e.code === 'Digit2') {
+                        e.preventDefault();
+                        this.setAutoplaySpeed(500);
+                    }
+                    if (e.code === 'Digit3') {
+                        e.preventDefault();
+                        this.setAutoplaySpeed(250);
+                    }
+                    if (e.code === 'Digit4') {
+                        e.preventDefault();
+                        this.setAutoplaySpeed(125);
+                    }
+                });
+            }
+        }
+
+        // Initialize the game when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new SolitaireQuest();
+            
+            // Add some initial tutorial hints
+            setTimeout(() => {
+                const welcomeMsg = document.createElement('div');
+                welcomeMsg.className = 'notification show achievement';
+                welcomeMsg.innerHTML = `
+                    🎮 Welcome to Solitaire Quest!<br>
+                    <small>Use SPACE to auto-solve, N for new game, 1-4 for speed</small>
+                `;
+                document.body.appendChild(welcomeMsg);
+                
+                setTimeout(() => {
+                    welcomeMsg.classList.remove('show');
+                    setTimeout(() => document.body.removeChild(welcomeMsg), 500);
+                }, 5000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
